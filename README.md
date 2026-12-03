@@ -2,6 +2,9 @@
 
 A full-stack starter kit built with **Laravel for Go** (`go.laravel.com`), **Inertia.js v3**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **shadcn/ui**.
 
+<img width="1626" height="953" alt="image" src="https://github.com/user-attachments/assets/59a3b918-f6e8-4410-ac0d-8333cdcd380e" />
+
+
 ## Features
 
 - **Authentication**: Session-based login, registration, logout, forgot/reset password, and change password flows.
