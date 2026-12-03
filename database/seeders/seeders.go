@@ -1,0 +1,122 @@
+package seeders
+
+import (
+	"context"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/model"
+
+	"app/database/factories"
+	"app/models"
+)
+
+var All = []laravel.Seeder{
+	{Name: "database", Run: database},
+}
+
+func database(ctx context.Context) error {
+	// _, err := factories.User.CreateMany(ctx, 10)
+	superAdminLevel, err := factories.UserAccessLevel.Create(ctx, func(level *models.UserAccessLevel) {
+		level.Name = "Super Admin"
+		level.Slug = "super_admin"
+		level.Description = new("Full system access")
+		level.Level = 100
+	})
+	if err != nil {
+		return err
+	}
+
+	adminLevel, err := factories.UserAccessLevel.Create(ctx, func(level *models.UserAccessLevel) {
+		level.Name = "Admin"
+		level.Slug = "admin"
+		level.Description = new("Administrative access")
+		level.Level = 50
+	})
+	if err != nil {
+		return err
+	}
+
+	userLevel, err := factories.UserAccessLevel.Create(ctx, func(level *models.UserAccessLevel) {
+		level.Name = "User"
+		level.Slug = "user"
+		level.Description = new("Standard user access")
+		level.Level = 10
+	})
+	if err != nil {
+		return err
+	}
+
+	dashboardMenu, err := factories.SidebarMenu.Create(ctx, func(menu *models.SidebarMenu) {
+		menu.Label = "Dashboard"
+		menu.Href = "/dashboard"
+		menu.Icon = "layout-dashboard"
+		menu.SortOrder = 1
+	})
+	if err != nil {
+		return err
+	}
+	if err := model.Attach(ctx, &dashboardMenu, "user_access_levels", superAdminLevel, adminLevel, userLevel); err != nil {
+		return err
+	}
+
+	usersMenu, err := factories.SidebarMenu.Create(ctx, func(menu *models.SidebarMenu) {
+		menu.Label = "Users"
+		menu.Href = "/users"
+		menu.Icon = "users"
+		menu.SortOrder = 2
+	})
+	if err != nil {
+		return err
+	}
+	if err := model.Attach(ctx, &usersMenu, "user_access_levels", superAdminLevel, adminLevel); err != nil {
+		return err
+	}
+
+	sidebarMenusItem, err := factories.SidebarMenu.Create(ctx, func(menu *models.SidebarMenu) {
+		menu.Label = "Sidebar Menus"
+		menu.Href = "/sidebar-menus"
+		menu.Icon = "menu"
+		menu.SortOrder = 4
+	})
+	if err != nil {
+		return err
+	}
+	if err := model.Attach(ctx, &sidebarMenusItem, "user_access_levels", superAdminLevel, adminLevel); err != nil {
+		return err
+	}
+
+	masterDataMenu, err := factories.SidebarMenu.Create(ctx, func(menu *models.SidebarMenu) {
+		menu.Label = "Master Data"
+		menu.Href = "#"
+		menu.Icon = "folder"
+		menu.SortOrder = 3
+	})
+	if err != nil {
+		return err
+	}
+	if err := model.Attach(ctx, &masterDataMenu, "user_access_levels", superAdminLevel, adminLevel); err != nil {
+		return err
+	}
+
+	userAccessLevelMenu, err := factories.SidebarMenu.Create(ctx, func(menu *models.SidebarMenu) {
+		menu.ParentID = &masterDataMenu.ID
+		menu.Label = "User Access Level"
+		menu.Href = "/user-access-levels"
+		menu.Icon = "shield-check"
+		menu.SortOrder = 1
+	})
+	if err != nil {
+		return err
+	}
+	if err := model.Attach(ctx, &userAccessLevelMenu, "user_access_levels", superAdminLevel, adminLevel); err != nil {
+		return err
+	}
+
+	_, err = factories.User.Create(ctx, func(user *models.User) {
+		user.Name = "Test User"
+		user.Email = "test@example.com"
+		user.UserAccessLevelID = &adminLevel.ID
+	})
+
+	return err
+}
