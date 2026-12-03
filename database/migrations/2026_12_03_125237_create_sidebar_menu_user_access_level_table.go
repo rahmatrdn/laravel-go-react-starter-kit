@@ -11,6 +11,6 @@ func createSidebarMenuUserAccessLevelTable(ctx context.Context) error {
 		table.ForeignID("sidebar_menu_id").Constrained().CascadeOnDelete()
 		table.ForeignID("user_access_level_id").Constrained().CascadeOnDelete()
 
-		table.Unique("sidebar_menu_id", "user_access_level_id")
+		table.Unique("sidebar_menu_id", "user_access_level_id").Name("sidebar_menu_access_level_unique")
 	})
 }
